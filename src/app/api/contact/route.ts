@@ -12,41 +12,7 @@ export async function POST(request: Request) {
             );
         }
 
-        // 2. Verify the captchaToken with Cloudflare Turnstile
-        const turnstileSecretKey = process.env.TURNSTILE_SECRET_KEY;
-        const captchaToken = formData.captchaConfirmed; // This will now carry the real token
-
-        if (!turnstileSecretKey) {
-            console.error("TURNSTILE_SECRET_KEY is not defined");
-            return NextResponse.json(
-                { error: "Server configuration error" },
-                { status: 500 }
-            );
-        }
-
-        // Verify the token with Cloudflare
-        const verifyResponse = await fetch(
-            "https://challenges.cloudflare.com/turnstile/v0/siteverify",
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/x-www-form-urlencoded",
-                },
-                body: `secret=${encodeURIComponent(turnstileSecretKey)}&response=${encodeURIComponent(captchaToken)}`,
-            }
-        );
-
-        const verifyData = await verifyResponse.json();
-
-        if (!verifyData.success) {
-            console.error("Turnstile verification failed:", verifyData["error-codes"]);
-            return NextResponse.json(
-                { error: "Anti-bot verification failed. Please try again." },
-                { status: 400 }
-            );
-        }
-
-        // 3. Get the webhook URL from environment variables
+        // 2. Get the webhook URL from environment variables
         const webhookUrl = process.env.NINJAPIPE_WEBHOOK_URL || process.env.NINJAPIPE_CONTACT_WEBHOOK;
 
         if (!webhookUrl) {

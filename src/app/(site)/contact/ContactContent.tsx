@@ -1,9 +1,8 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import styles from "./Contact.module.scss";
-import Turnstile from "react-turnstile";
 
 interface FormData {
     fullName: string;
@@ -13,7 +12,6 @@ interface FormData {
     enquiryType: string;
     message: string;
     marketingConsent: boolean;
-    captchaConfirmed: string;
 }
 
 const locations = [
@@ -38,7 +36,6 @@ export default function ContactContent() {
         enquiryType: "",
         message: "",
         marketingConsent: false,
-        captchaConfirmed: "",
     });
 
     const [errors, setErrors] = useState<Partial<Record<keyof FormData, string>>>({});
@@ -68,7 +65,6 @@ export default function ContactContent() {
         if (!formData.country) newErrors.country = "Please select your country.";
         if (!formData.enquiryType) newErrors.enquiryType = "Please select what you are enquiring about.";
         if (!formData.message) newErrors.message = "Please enter a message.";
-        if (!formData.captchaConfirmed) newErrors.captchaConfirmed = "Please confirm the CAPTCHA.";
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
     };
@@ -109,23 +105,12 @@ export default function ContactContent() {
         }
     };
 
-    const [isNarrow, setIsNarrow] = useState(false);
-
-    useEffect(() => {
-        const handleResize = () => {
-            setIsNarrow(window.innerWidth < 380);
-        };
-        handleResize(); // Initial check
-        window.addEventListener("resize", handleResize);
-        return () => window.removeEventListener("resize", handleResize);
-    }, []);
-
     const closeSuccess = () => {
         setShowSuccess(false);
         setFormData({
             fullName: "", emailAddress: "", phoneNumber: "",
             country: "", enquiryType: "", message: "",
-            marketingConsent: false, captchaConfirmed: "",
+            marketingConsent: false,
         });
         setErrors({});
     };
@@ -341,28 +326,6 @@ export default function ContactContent() {
                                     By clicking submit, I agree that GrowValley may contact me regarding my request and related services featured on this page, and that my personal information will be stored and processed in accordance with GrowValley&apos;s{" "}
                                     <Link href="/privacy-policy">Privacy Notice</Link>.
                                 </p>
-
-                                {/* real Cloudflare Turnstile */}
-                                <div className={styles.captchaWrapper}>
-                                    <Turnstile
-                                        sitekey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || ""}
-                                        size={isNarrow ? "compact" : "normal"}
-                                        onVerify={(token) => {
-                                            setFormData((prev) => ({
-                                                ...prev,
-                                                captchaConfirmed: token,
-                                            }));
-                                            if (errors.captchaConfirmed) {
-                                                setErrors((prev) => ({ ...prev, captchaConfirmed: undefined }));
-                                            }
-                                        }}
-                                    />
-                                </div>
-                                {errors.captchaConfirmed && (
-                                    <span style={{ fontSize: "0.78rem", color: "#c0392b", marginTop: "-0.75rem", display: "block" }}>
-                                        {errors.captchaConfirmed}
-                                    </span>
-                                )}
 
                                 {/* Submit button */}
                                 <div>
